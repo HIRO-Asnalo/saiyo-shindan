@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>採用力診断 | あなたの採用タイプを診断</title>
+<style>
+  :root {
+    --primary: #1A1A2E;
+    --accent: #E94560;
+    --accent2: #0F3460;
+    --bg: #F8F9FC;
+    --card: #FFFFFF;
+    --text: #2D2D2D;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+    color: white;
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(233,69,96,0.2);
+    border: 1px solid rgba(233,69,96,0.5);
+    color: #FF8FA3;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 16px;
+    border-radius: 20px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-size: clamp(24px, 5vw, 40px);
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 16px;
+  }
+  .header h1 span { color: #E94560; }
+  .header p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.75);
+    max-width: 500px;
+    margin: 0 auto 24px;
+  }
+  .header-meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .header-meta span {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 40px 20px; }
+
+  .progress-area {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .progress-label { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .progress-count { font-size: 22px; font-weight: 900; color: var(--accent); }
+  .progress-bar-bg {
+    background: #E5E7EB;
+    border-radius: 8px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #E94560, #FF6B8A);
+    transition: width 0.4s ease;
+  }
+
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--accent2), #1A56DB);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+  }
+
+  .question-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--accent);
+    margin-bottom: 20px;
+  }
+  .question-number {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.5;
+  }
+  .choice-btn:hover {
+    border-color: var(--accent);
+    background: #FFF5F7;
+    transform: translateX(4px);
+  }
+  .choice-btn.selected {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, #FFF0F3, #FFE4E9);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .choice-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 6px;
+    background: #F3F4F6;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .choice-btn.selected .choice-label {
+    background: var(--accent);
+    color: white;
+  }
+
+  .nav-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    gap: 12px;
+  }
+  .btn-prev {
+    padding: 12px 24px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: white;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-prev:hover { border-color: var(--muted); }
+  .btn-next {
+    padding: 14px 36px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), #FF6B8A);
+    color: white;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(233,69,96,0.4);
+    flex: 1;
+  }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(233,69,96,0.5); }
+  .btn-next:disabled { background: #E5E7EB; color: #9CA3AF; cursor: not-allowed; box-shadow: none; transform: none; }
+
+  #lead-section {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 40px 32px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .lead-icon { font-size: 56px; margin-bottom: 16px; }
+  .lead-section-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--primary);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .lead-section-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .lead-form { text-align: left; }
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .form-label .required {
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    transition: border-color 0.2s;
+    background: white;
+  }
+  .form-input:focus { outline: none; border-color: var(--accent); }
+  .form-select {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: white;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  .form-select:focus { outline: none; border-color: var(--accent); }
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), #FF6B8A);
+    color: white;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 8px;
+    box-shadow: 0 4px 20px rgba(233,69,96,0.4);
+    transition: all 0.2s;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(233,69,96,0.5); }
+  .form-privacy {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  #result-section { display: none; }
+
+  .result-hero {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 60%, #0F3460 100%);
+    border-radius: var(--radius);
+    padding: 40px 28px;
+    color: white;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(233,69,96,0.08);
+    pointer-events: none;
+  }
+  .result-type-code {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .type-letter {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: white;
+  }
+  .result-type-name {
+    font-size: clamp(26px, 6vw, 36px);
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .result-type-emoji { font-size: 36px; margin-bottom: 12px; }
+  .result-type-sub { font-size: 14px; color: rgba(255,255,255,0.65); }
+
+  .axis-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .axis-card h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 20px;
+  }
+  .axis-row { margin-bottom: 18px; }
+  .axis-row:last-child { margin-bottom: 0; }
+  .axis-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+  .axis-labels .active { color: var(--accent); }
+  .axis-track {
+    background: #F3F4F6;
+    border-radius: 8px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .axis-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 1s ease;
+  }
+  .axis-score {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-align: right;
+  }
+
+  .detail-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+  .detail-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .detail-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .detail-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .detail-card ul { padding-left: 18px; }
+  .detail-card li {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.6;
+  }
+
+  .cta-card {
+    background: linear-gradient(135deg, var(--accent) 0%, #FF6B8A 100%);
+    border-radius: var(--radius);
+    padding: 36px 28px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 8px 32px rgba(233,69,96,0.35);
+    margin-bottom: 20px;
+  }
+  .cta-card h3 { font-size: 20px; font-weight: 900; margin-bottom: 10px; }
+  .cta-card p { font-size: 14px; opacity: 0.9; margin-bottom: 24px; line-height: 1.7; }
+  .cta-btn {
+    display: inline-block;
+    background: white;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 900;
+    padding: 14px 36px;
+    border-radius: 50px;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+  }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+
+  .footer {
+    text-align: center;
+    padding: 32px 20px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  .hidden { display: none !important; }
+  .fade-in { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">採用力 16タイプ診断</div>
+  <h1>あなたの会社の<br><span>採用タイプ</span>は何型？</h1>
+  <p>20の質問に答えるだけで、採用の強み・課題・今すぐできるアクションが分かります。</p>
+  <div class="header-meta">
+    <span>📝 所要時間: 約3分</span>
+    <span>🔬 16タイプ診断</span>
+    <span>🎯 20問</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div id="quiz-section">
+    <div class="progress-area">
+      <div class="progress-top">
+        <span class="progress-label">診断の進み具合</span>
+        <span class="progress-count"><span id="q-current">1</span> <span style="font-size:14px;font-weight:400;color:var(--muted)">/ 20</span></span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill" style="width:5%"></div>
+      </div>
+    </div>
+
+    <div id="section-badge-area"></div>
+    <div id="question-area" class="fade-in"></div>
+    <div class="nav-area">
+      <button class="btn-prev" id="btn-prev" onclick="prevQuestion()">← 戻る</button>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()" disabled>次へ →</button>
+    </div>
+  </div>
+
+  <div id="lead-section" class="hidden">
+    <div class="lead-icon">🎉</div>
+    <div class="lead-section-title">診断完了！<br>結果を表示します</div>
+    <div class="lead-section-sub">あなたの採用タイプと詳しいフィードバックを<br>以下のフォームを入力した後にお届けします。</div>
+    <div class="lead-form">
+      <div class="form-group">
+        <label class="form-label">お名前<span class="required">必須</span></label>
+        <input type="text" class="form-input" id="lead-name" placeholder="例: 中川 裕幸">
+      </div>
+      <div class="form-group">
+        <label class="form-label">会社名<span class="required">必須</span></label>
+        <input type="text" class="form-input" id="lead-company" placeholder="例: 株式会社○○">
+      </div>
+      <div class="form-group">
+        <label class="form-label">メールアドレス<span class="required">必須</span></label>
+        <input type="email" class="form-input" id="lead-email" placeholder="例: info@company.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">役職</label>
+        <select class="form-select" id="lead-role">
+          <option value="">選択してください</option>
+          <option>代表取締役 / CEO</option>
+          <option>取締役 / 役員</option>
+          <option>人事部長 / HR Manager</option>
+          <option>人事担当者</option>
+          <option>採用担当者</option>
+          <option>経営企画 / 総務</option>
+          <option>その他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">従業員数</label>
+        <select class="form-select" id="lead-size">
+          <option value="">選択してください</option>
+          <option>1〜10名</option>
+          <option>11〜30名</option>
+          <option>31〜50名</option>
+          <option>51〜100名</option>
+          <option>101〜300名</option>
+          <option>301名以上</option>
+        </select>
+      </div>
+      <button class="btn-submit" onclick="submitLead()">診断結果を見る →</button>
+      <p class="form-privacy">ご入力いただいた個人情報は、株式会社アスナロのサービス案内・採用支援に関するご連絡のみに使用します。第三者への提供は行いません。</p>
+    </div>
+  </div>
+
+  <div id="result-section">
+    <div class="result-hero fade-in">
+      <div class="result-type-code" id="result-code"></div>
+      <div class="result-type-emoji" id="result-emoji"></div>
+      <div class="result-type-name" id="result-name"></div>
+      <div class="result-type-sub" id="result-sub"></div>
+    </div>
+
+    <div class="axis-card fade-in">
+      <h3>📊 採用力4軸スコア</h3>
+      <div id="axis-bars"></div>
+    </div>
+
+    <div class="detail-grid fade-in" id="detail-cards"></div>
+
+    <div class="cta-card fade-in">
+      <h3>採用の課題、プロと一緒に解決しませんか？</h3>
+      <p>株式会社アスナロのフルサポ採用は、採用戦略立案から母集団形成・選考・内定フォローまでを丸ごと代行。まずは無料相談で、あなたの会社に合った採用改善プランをご提案します。</p>
+      <a href="https://timerex.net/s/takaki/ae80d0f6/" class="cta-btn" target="_blank">無料相談を予約する（30分）</a>
+    </div>
+
+    <div style="text-align:center;margin-top:8px;">
+      <button onclick="restart()" style="background:none;border:1px solid var(--border);color:var(--muted);font-size:13px;padding:10px 24px;border-radius:8px;cursor:pointer;font-family:inherit;">もう一度診断する</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>© 2026 株式会社アスナロ | フルサポ採用</p>
+  <p style="margin-top:6px;">本診断の結果はあくまでも参考情報です。個別の採用課題については専門家にご相談ください。</p>
+</div>
+
+<script>
+const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwivATw4j8tuSMjsjdfKVxn3mXh2RjCspFIZRQMJClO_lZh4FQaPAJEo8ndjdcWJpjsZA/exec';
+
+const SECTIONS = [
+  { name: '採用計画力', axis: 'P/R', color: '#3B82F6' },
+  { name: '採用設計力', axis: 'S/A', color: '#8B5CF6' },
+  { name: '経営コミット', axis: 'E/D', color: '#EF4444' },
+  { name: '採用ブランド力', axis: 'B/W', color: '#F59E0B' },
+];
+
+const QUESTIONS = [
+  { id:1, section:0, text:'採用計画はどのように立てていますか？', choices:[
+    { label:'A', text:'事業計画・組織図と連動し、四半期ごとに更新している', score:4 },
+    { label:'B', text:'採用人数は決めているが、採用計画書までは作っていない', score:3 },
+    { label:'C', text:'欠員が出たときや必要になってから動き始める', score:2 },
+    { label:'D', text:'特に決まった計画はなく、都度判断している', score:1 },
+  ]},
+  { id:2, section:0, text:'採用ターゲット（ペルソナ）はどのように定義していますか？', choices:[
+    { label:'A', text:'文書化されており、面接官全員が共通認識を持っている', score:4 },
+    { label:'B', text:'関係者間で共有しているが、文書化はされていない', score:3 },
+    { label:'C', text:'採用担当者の頭の中にはあるが、共有されていない', score:2 },
+    { label:'D', text:'「なんとなく良い人」レベルで定義できていない', score:1 },
+  ]},
+  { id:3, section:0, text:'採用KPI（指標）を設定・管理していますか？', choices:[
+    { label:'A', text:'応募数・歩留まり・期間など複数の指標を週次でモニタリングしている', score:4 },
+    { label:'B', text:'採用人数は追っているが、詳細な分析はしていない', score:3 },
+    { label:'C', text:'採用後に振り返る程度で、リアルタイム管理はしていない', score:2 },
+    { label:'D', text:'指標・仕組みが存在しない', score:1 },
+  ]},
+  { id:4, section:0, text:'中長期（3年先）の採用ビジョンはありますか？', choices:[
+    { label:'A', text:'3年後の組織図と採用ロードマップが明文化されている', score:4 },
+    { label:'B', text:'来期の採用計画はあるが、中期視点は持っていない', score:3 },
+    { label:'C', text:'必要性は感じているが、日々の業務で手が回っていない', score:2 },
+    { label:'D', text:'計画を立てる文化がない', score:1 },
+  ]},
+  { id:5, section:0, text:'採用活動の振り返りと改善サイクルはありますか？', choices:[
+    { label:'A', text:'採用が終わるごとに原因分析を行い、次に活かす改善サイクルがある', score:4 },
+    { label:'B', text:'振り返り共有はしているが、具体的な改善には繋がっていない', score:3 },
+    { label:'C', text:'感覚的に課題は分かっているが、分析はしていない', score:2 },
+    { label:'D', text:'振り返りを行う習慣がない', score:1 },
+  ]},
+  { id:6, section:1, text:'面接での評価基準・評価シートはありますか？', choices:[
+    { label:'A', text:'構造化面接シートがあり、面接官全員が同じ基準で評価している', score:4 },
+    { label:'B', text:'評価項目はあるが、面接官によってブレが生じている', score:3 },
+    { label:'C', text:'経験豊富な担当者の感覚に依存している', score:2 },
+    { label:'D', text:'雰囲気や印象で判断している', score:1 },
+  ]},
+  { id:7, section:1, text:'選考プロセスのガイドラインは整備されていますか？', choices:[
+    { label:'A', text:'すべてのステップにガイドラインがあり、誰でも同じ品質で運営できる', score:4 },
+    { label:'B', text:'大枠の流れはあるが、各ステップの基準は曖昧', score:3 },
+    { label:'C', text:'担当者によってケースバイケースで動いている', score:2 },
+    { label:'D', text:'特に決まりがなく場当たり的', score:1 },
+  ]},
+  { id:8, section:1, text:'採用チャネル（媒体・エージェント等）はどう選んでいますか？', choices:[
+    { label:'A', text:'複数チャネルを活用し、コスト・効果を測定しながら最適化している', score:4 },
+    { label:'B', text:'複数使っているが、効果検証はできていない', score:3 },
+    { label:'C', text:'根拠なく有名な媒体を使っている', score:2 },
+    { label:'D', text:'慣習や担当者の経験だけで決めている', score:1 },
+  ]},
+  { id:9, section:1, text:'候補者情報はどのように管理していますか？', choices:[
+    { label:'A', text:'ATSを活用し、応募から内定まで一元管理している', score:4 },
+    { label:'B', text:'スプレッドシートで管理しているが、情報が散らばることがある', score:3 },
+    { label:'C', text:'担当者ごとにバラバラな方法で管理している', score:2 },
+    { label:'D', text:'体系的な管理ができていない', score:1 },
+  ]},
+  { id:10, section:1, text:'採用情報は関係者に共有されていますか？', choices:[
+    { label:'A', text:'すべての関係者が同じ精度で情報を持っており、スムーズに連携できている', score:4 },
+    { label:'B', text:'採用担当から関係者への一方向の共有はある', score:3 },
+    { label:'C', text:'関係者が知らないことがたびたびある', score:2 },
+    { label:'D', text:'採用担当者だけが情報を持っている', score:1 },
+  ]},
+  { id:11, section:2, text:'経営者（代表・役員）はどの程度採用に関与していますか？', choices:[
+    { label:'A', text:'週次の採用会議に参加し、意思決定・アクションをしている', score:4 },
+    { label:'B', text:'最終面接のみ参加している', score:3 },
+    { label:'C', text:'採用に関心はあるが、具体的な関与はほとんどない', score:2 },
+    { label:'D', text:'採用はHR担当に完全に任せている', score:1 },
+  ]},
+  { id:12, section:2, text:'採用は経営会議のアジェンダになっていますか？', choices:[
+    { label:'A', text:'毎回の定例アジェンダとして採用状況が報告・議論されている', score:4 },
+    { label:'B', text:'問題が起きたときだけ議題になる', score:3 },
+    { label:'C', text:'報告はするが、会議での議論にはなっていない', score:2 },
+    { label:'D', text:'経営者が採用状況を把握していない', score:1 },
+  ]},
+  { id:13, section:2, text:'採用予算は十分に確保されていますか？', choices:[
+    { label:'A', text:'採用は投資と位置づけ、必要な予算が最優先で確保されている', score:4 },
+    { label:'B', text:'予算はあるが、増やすには承認が必要で動きにくい', score:3 },
+    { label:'C', text:'予算が足りていない感覚がある', score:2 },
+    { label:'D', text:'採用コストは削減方針になっている', score:1 },
+  ]},
+  { id:14, section:2, text:'事業部長や現場マネージャーは採用にどう関わっていますか？', choices:[
+    { label:'A', text:'採用要件の定義段階から積極的に参加している', score:4 },
+    { label:'B', text:'面接には参加しているが、それ以外の関与はない', score:3 },
+    { label:'C', text:'声をかけても消極的なことが多い', score:2 },
+    { label:'D', text:'「採用はHRの仕事」という認識が全社的にある', score:1 },
+  ]},
+  { id:15, section:2, text:'経営者は採用を最重要課題と位置づけて行動していますか？', choices:[
+    { label:'A', text:'経営者自らが社内外に宣言し、時間とお金を積極的に投下している', score:4 },
+    { label:'B', text:'重要とは認識しているが、他の課題と同列に扱ってしまっている', score:3 },
+    { label:'C', text:'重要とは思うが、目の前の業務が優先になってしまう', score:2 },
+    { label:'D', text:'売上や利益が最優先で、採用への投資は後回し', score:1 },
+  ]},
+  { id:16, section:3, text:'採用競合を把握し、自社の差別化ポイントを持っていますか？', choices:[
+    { label:'A', text:'競合他社を把握した上で、明確な差別化メッセージがある', score:4 },
+    { label:'B', text:'競合は意識しているが、具体的な差別化対策はできていない', score:3 },
+    { label:'C', text:'何となく違いは分かるが、分析したことがない', score:2 },
+    { label:'D', text:'採用での競合他社を意識したことがない', score:1 },
+  ]},
+  { id:17, section:3, text:'候補者への自社の魅力訴求はできていますか？', choices:[
+    { label:'A', text:'複数の訴求ポイントがあり、候補者に刺さっている実感がある', score:4 },
+    { label:'B', text:'採用担当者は語れるが、候補者への刺さり方は弱い', score:3 },
+    { label:'C', text:'伝えようとしているが、伝わっていないことが多い', score:2 },
+    { label:'D', text:'自社の魅力を説明できないことが多い', score:1 },
+  ]},
+  { id:18, section:3, text:'採用広報（SNS・ブログ・採用サイト等）に取り組んでいますか？', choices:[
+    { label:'A', text:'継続的に情報発信し、候補者との接点を意図的に作っている', score:4 },
+    { label:'B', text:'単発で取り組んだことはあるが、継続できていない', score:3 },
+    { label:'C', text:'必要性は感じているが、手が回っていない', score:2 },
+    { label:'D', text:'まったく取り組んでいない', score:1 },
+  ]},
+  { id:19, section:3, text:'入社後の定着率・エンゲージメントはどうですか？', choices:[
+    { label:'A', text:'「入ってよかった」と感じている社員が多く、紹介も生まれている', score:4 },
+    { label:'B', text:'働きやすい環境だが、入社前のイメージとのギャップを感じる声がある', score:3 },
+    { label:'C', text:'ギャップによる早期退職が採用コストを押し上げている', score:2 },
+    { label:'D', text:'採用後のギャップ問題が継続的な課題になっている', score:1 },
+  ]},
+  { id:20, section:3, text:'リファラル採用（社員紹介）は機能していますか？', choices:[
+    { label:'A', text:'社員が自発的に友人・知人を紹介してくれる文化がある', score:4 },
+    { label:'B', text:'仕組みはあるが、あまり活発ではない', score:3 },
+    { label:'C', text:'試みたが、なかなか紹介が集まらなかった', score:2 },
+    { label:'D', text:'未実施、またはあまり紹介したがらない雰囲気がある', score:1 },
+  ]},
+];
+
+const TYPES = {
+  PSEB: { name:'採用チャンピオン', emoji:'🏆', color:'#2ED573', sub:'採用の全てが噛み合っている最強タイプ',
+    tendency:['計画的かつ構造化された採用プロセスを持っている','経営と現場が一体となって採用に取り組んでいる','強い採用ブランドが候補者を引き寄せている','データドリブンで改善サイクルが回っている'],
+    issues:['更なる採用体験の差別化が課題','採用コストのさらなる最適化の余地がある','スケール時の採用品質維持'],
+    actions:['採用ブランドをコンテンツ化してさらに強化する','リファラル・ダイレクトリクルーティングの比率を上げる','他社への採用ノウハウ提供でブランド価値を高める']
+  },
+  PSEW: { name:'採用設計者', emoji:'🔧', color:'#00B4D8', sub:'仕組みと経営コミットはあるがブランドが課題',
+    tendency:['採用プロセスが整備され、計画的に動けている','経営者の関与も高く、投資姿勢は明確','採用活動の仕組みは整っているが、外向けの発信が弱い'],
+    issues:['自社の魅力が候補者に十分伝わっていない','採用広報・SNSへの取り組みが不足','リファラル採用が機能していない'],
+    actions:['採用サイトや採用SNSの強化を最優先に取り組む','社員インタビューや社内文化発信コンテンツを作る','採用競合分析をして差別化メッセージを明確にする']
+  },
+  PSDB: { name:'採用アーキテクト', emoji:'📐', color:'#4ECDC4', sub:'計画と仕組みはあるが経営コミット強化が必要',
+    tendency:['採用計画・設計は整っておりプロセスの品質は高い','採用ブランドも一定機能している','経営者の関与が相対的に薄い'],
+    issues:['経営の優先度として位置づけられていない','採用予算や意思決定のスピードが課題','現場の巻き込みが弱い'],
+    actions:['採用を月次経営会議の定例アジェンダにする','経営者自らが採用候補者と接点を持つ機会を作る','現場マネージャーを採用プロセスに巻き込む仕掛けを作る']
+  },
+  PSDW: { name:'採用エンジニア', emoji:'⚙️', color:'#6C63FF', sub:'計画と仕組みは優秀だが経営とブランドが弱い',
+    tendency:['採用プロセスの設計力は高く、仕組みで動ける','計画的に採用を進める基盤はある','経営の巻き込みと採用広報が同時に弱い'],
+    issues:['経営コミットとブランドの両方が課題','採用担当者の孤軍奮闘になりやすい','外からの魅力訴求と内部の優先度が揃っていない'],
+    actions:['まず経営者の採用関与を高める取り組みを始める','採用コンセプト・メッセージを作り直す','採用広報の小さな取り組みを始める（週1発信など）']
+  },
+  PAEB: { name:'採用カリスマ', emoji:'⚡', color:'#FF6B6B', sub:'経営コミットとブランドで採用している直感型リーダー',
+    tendency:['経営者のカリスマ性と採用ブランドで候補者を引き付けている','採用への情熱と投資姿勢は非常に高い','場の勢いや熱量で採用が成立している'],
+    issues:['プロセスや計画が属人的で再現性がない','経営者やトップ人材に依存したモデルはスケールしない','データよりも感覚での意思決定が多い'],
+    actions:['採用成功パターンをドキュメント化して仕組みに変換する','採用計画書と採用KPIを整備する','採用プロセスをマニュアル化し、第三者でも動けるようにする']
+  },
+  PAEW: { name:'採用ビジョナリー', emoji:'🌟', color:'#FF9F43', sub:'経営コミットは高いが仕組みとブランドが未整備',
+    tendency:['経営者が採用に本気で取り組む姿勢がある','採用への投資意欲は高い','仕組みが整っておらず、ポテンシャルを活かしきれていない'],
+    issues:['採用プロセスが整備されておらず結果が安定しない','採用ブランドが弱く候補者への訴求力が低い','計画なしに動くため採用コストが高くなりがち'],
+    actions:['採用計画書と採用ターゲット定義書を作成する','選考フローとガイドラインを整備する','採用サイト・採用コンセプトの策定から始める']
+  },
+  PADB: { name:'採用マグネット', emoji:'🧲', color:'#A29BFE', sub:'強いブランドで引き付けるが内部プロセスが課題',
+    tendency:['採用ブランドが機能し、候補者が自然に集まってくる','経営コミットは高く採用優先度は明確','プロセス・計画の設計が弱く、選考段階でロスが多い'],
+    issues:['良い候補者が来ても選考でこぼしてしまう','採用計画がなく予期せぬ欠員に振り回される','評価基準の不統一で合否判断がブレる'],
+    actions:['構造化面接シートと評価基準を整備する','候補者管理をATSまたはスプレッドシートで一元化する','採用計画と採用KPIを導入する']
+  },
+  PADW: { name:'採用参謀', emoji:'📋', color:'#FFC93C', sub:'経営コミットだけが取り柄の改善余地大きいタイプ',
+    tendency:['経営者の採用への関与・意欲は存在する','他の3軸（計画・設計・ブランド）がすべて弱い','意欲はあるがその意欲を成果に変える仕組みがない'],
+    issues:['採用全体の底上げが必要な状態','何から手をつけるかの優先順位が分からず停滞しがち','採用担当者とのコミュニケーションが属人的'],
+    actions:['まず採用ターゲット定義と採用計画書の作成から着手する','選考フローを可視化してガイドラインを作る','採用広報の小さなアクション（LinkedInやnote発信）を始める']
+  },
+  RSEB: { name:'採用スター', emoji:'🌠', color:'#26C6DA', sub:'経営とブランドで採用しているが計画設計で伸び代',
+    tendency:['経営者が採用にコミットし、採用ブランドも機能している','採用への熱量と実績が共存している','仕組み・計画の整備で更なる高みへ行ける状態'],
+    issues:['採用が属人的な部分もあり、体制変更に脆弱','プロセスの標準化で品質をより安定させる余地がある','計画性を持つことで採用の予測性が上がる'],
+    actions:['採用計画書と年間採用カレンダーを作成する','選考プロセスのガイドライン化を進める','採用KPIダッシュボードを整備する']
+  },
+  RSEW: { name:'採用管理者', emoji:'📊', color:'#42A5F5', sub:'経営コミットはあるが仕組みとブランドが未整備',
+    tendency:['経営者が採用に一定関与している','場当たり的ではなく、計画的に動こうとしている','プロセスと採用ブランドの整備で大きく改善できる状態'],
+    issues:['選考品質のばらつきが候補者体験を下げている','採用広報がなく、応募が受動的になりがち','候補者管理が非効率'],
+    actions:['採用チャネルの効果を測定して最適化する','採用サイト・SNSアカウントを整備する','面接評価シートを導入して評価の標準化を図る']
+  },
+  RSDB: { name:'採用広報部長', emoji:'📢', color:'#66BB6A', sub:'採用ブランドは機能しているが経営関与が弱い',
+    tendency:['採用ブランドへの取り組みは積極的で一定の成果が出ている','採用プロセスにも計画性がある','経営者の関与が薄く、採用担当者が孤軍奮闘になりがち'],
+    issues:['経営の優先事項として採用が扱われていない','採用担当者への負荷集中','重要な採用意思決定のスピードが遅い'],
+    actions:['採用結果を経営会議で定期報告する仕組みを作る','経営者の最終面接以外での関与機会を増やす','採用予算の権限と承認フローを見直す']
+  },
+  RSDW: { name:'採用官僚', emoji:'🗂️', color:'#9E9E9E', sub:'プロセスはあるが全体的に機能不全のタイプ',
+    tendency:['選考フローなど一部の仕組みは整備されている','全体としての採用力は低く、場当たり対応が多い','形式的な採用プロセスに陥っているパターン'],
+    issues:['形式だけが残り、実態が伴っていない','経営コミットとブランドの両方が弱い','採用が形骸化しており、優秀な人材が来ない'],
+    actions:['なぜ採用がうまくいっていないかを経営者と正直に話し合う','採用ターゲットを明確化して活動を絞り込む','採用担当者の権限と経営コミットを明文化する']
+  },
+  RAEB: { name:'採用天才社長', emoji:'💫', color:'#EF5350', sub:'経営トップの力とブランドだけで採用できているレアタイプ',
+    tendency:['社長の個人的な魅力とブランドで採用が成立している','計画も仕組みもないが、なぜか人が集まっている','このやり方は規模拡大時に崩壊するリスクがある'],
+    issues:['採用が社長個人に完全依存している','選考品質が属人的で評価がブレている','計画性がないため、採用コストが読めない'],
+    actions:['採用プロセスを文書化して誰でも動けるようにする','採用計画書を作成して採用の予測性を高める','経営者依存から脱却するための採用担当者育成を始める']
+  },
+  RAEW: { name:'採用奮闘社長', emoji:'💪', color:'#FF7043', sub:'経営者が独力で採用を支えているが限界が見えている',
+    tendency:['経営者の意欲と行動力だけで採用が動いている','仕組みがなく、計画も場当たり','採用ブランドも弱く、一人で全てを担っている'],
+    issues:['経営者の時間・エネルギーが採用に吸われすぎている','仕組みなしの採用は品質が不安定','採用ブランド整備を後回しにしていると競合に負ける'],
+    actions:['採用プロセスを可視化してタスクを分担できるようにする','採用コンセプト・求人票の見直しから着手する','まず採用担当者を採用するか、外部に任せることを検討する']
+  },
+  RADB: { name:'採用運頼み', emoji:'🎲', color:'#FFB300', sub:'採用ブランドだけが頼みの綱のハイリスクタイプ',
+    tendency:['採用ブランドや口コミで人が集まる恵まれた環境がある','計画も仕組みも経営コミットも弱く、偶然に頼っている','ブランドに甘えており、採用力の実力が培われていない'],
+    issues:['採用ブランドが陰ると一気に採用が機能しなくなる','選考プロセスが整っておらず、良い候補者が離脱しやすい','採用担当者のスキルアップが図れていない'],
+    actions:['採用プロセスの整備を最優先で進める','採用計画書と採用KPIの設定から着手する','経営者を月次採用レビューに巻き込む']
+  },
+  RADW: { name:'採用消防士', emoji:'🚒', color:'#D32F2F', sub:'4軸すべてが弱く採用危機状態。今すぐ手を打つべき',
+    tendency:['採用に関する全ての要素が機能していない','欠員が出るたびに場当たり対応を繰り返している','採用コストは高いが成果が出ない悪循環に陥っている'],
+    issues:['採用計画・仕組み・経営コミット・ブランドがすべて未整備','採用担当者が疲弊しており、離職リスクもある','採用改善を後回しにするとビジネス成長の足かせになる'],
+    actions:['まず経営者が採用を「最重要課題」と位置づけることを決断する','採用ターゲット定義と簡易的な採用計画書を1週間以内に作る','外部の採用支援サービスを活用してすぐに動ける体制を整える']
+  },
+};
+
+let current = 0;
+let answers = new Array(20).fill(null);
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  const sec = SECTIONS[q.section];
+
+  const badgeArea = document.getElementById('section-badge-area');
+  const isNewSection = current === 0 || QUESTIONS[current-1].section !== q.section;
+  if (isNewSection) {
+    badgeArea.innerHTML = `<div class="section-badge" style="background:linear-gradient(135deg,${sec.color},${sec.color}CC)">
+      &#128204; セクション ${q.section + 1}/4：${sec.name}（${sec.axis}軸）
+    </div>`;
+  } else {
+    badgeArea.innerHTML = `<div class="section-badge" style="background:linear-gradient(135deg,${sec.color},${sec.color}CC)">
+      &#128204; セクション ${q.section + 1}/4：${sec.name}
+    </div>`;
+  }
+
+  const qa = document.getElementById('question-area');
+  qa.innerHTML = `
+    <div class="question-card fade-in">
+      <div class="question-number">Q${q.id} / 20</div>
+      <div class="question-text">${q.text}</div>
+      <div class="choices">
+        ${q.choices.map((c, i) => `
+          <button class="choice-btn ${answers[current] === i ? 'selected' : ''}"
+            onclick="selectChoice(${i})">
+            <span class="choice-label">${c.label}</span>
+            <span>${c.text}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('q-current').textContent = current + 1;
+  document.getElementById('progress-fill').style.width = `${((current + 1) / 20) * 100}%`;
+
+  document.getElementById('btn-prev').style.visibility = current === 0 ? 'hidden' : 'visible';
+  const btnNext = document.getElementById('btn-next');
+  btnNext.disabled = answers[current] === null;
+  btnNext.textContent = current === 19 ? '診断結果へ →' : '次へ →';
+}
+
+function selectChoice(idx) {
+  answers[current] = idx;
+  document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQuestion() {
+  if (answers[current] === null) return;
+  if (current < 19) {
+    current++;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    showLeadForm();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showLeadForm() {
+  document.getElementById('quiz-section').classList.add('hidden');
+  document.getElementById('lead-section').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function submitLead() {
+  const name = document.getElementById('lead-name').value.trim();
+  const company = document.getElementById('lead-company').value.trim();
+  const email = document.getElementById('lead-email').value.trim();
+  const role = document.getElementById('lead-role').value;
+  const size = document.getElementById('lead-size').value;
+
+  if (!name || !company || !email) {
+    alert('お名前・会社名・メールアドレスは必須です');
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    alert('メールアドレスの形式が正しくありません');
+    return;
+  }
+
+  const scores = calcScores();
+  const typeCode = calcType(scores);
+  const typeInfo = TYPES[typeCode];
+
+  try {
+    const payload = { name, company, email, role, size, typeCode, typeName: typeInfo.name,
+      axisP: scores.P, axisS: scores.S, axisE: scores.E, axisB: scores.B, answers: answers.join(',') };
+    fetch(GAS_ENDPOINT, { method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }).catch(()=>{});
+  } catch(e) {}
+
+  document.getElementById('lead-section').classList.add('hidden');
+  showResult(scores, typeCode);
+}
+
+function calcScores() {
+  const P = [0,1,2,3,4].reduce((s,i) => s + QUESTIONS[i].choices[answers[i]].score, 0);
+  const S = [5,6,7,8,9].reduce((s,i) => s + QUESTIONS[i].choices[answers[i]].score, 0);
+  const E = [10,11,12,13,14].reduce((s,i) => s + QUESTIONS[i].choices[answers[i]].score, 0);
+  const B = [15,16,17,18,19].reduce((s,i) => s + QUESTIONS[i].choices[answers[i]].score, 0);
+  return { P, S, E, B };
+}
+
+function calcType(scores) {
+  return (scores.P>=13?'P':'R') + (scores.S>=13?'S':'A') + (scores.E>=13?'E':'D') + (scores.B>=13?'B':'W');
+}
+
+function showResult(scores, typeCode) {
+  document.getElementById('result-section').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const type = TYPES[typeCode];
+  const letterColors = { P:'#3B82F6', R:'#64748B', S:'#8B5CF6', A:'#64748B', E:'#EF4444', D:'#64748B', B:'#F59E0B', W:'#64748B' };
+  document.getElementById('result-code').innerHTML = typeCode.split('').map(l =>
+    `<div class="type-letter" style="background:${letterColors[l]||'#666'}">${l}</div>`
+  ).join('');
+  document.getElementById('result-emoji').textContent = type.emoji;
+  document.getElementById('result-name').textContent = type.name;
+  document.getElementById('result-sub').textContent = type.sub;
+
+  const axisConfig = [
+    { key:'P', label:'採用計画力', positive:'P: 計画型', negative:'R: 対応型', color:'#3B82F6', val:scores.P },
+    { key:'S', label:'採用設計力', positive:'S: 構造化型', negative:'A: 感覚型', color:'#8B5CF6', val:scores.S },
+    { key:'E', label:'経営コミット', positive:'E: 経営主導', negative:'D: 委任型', color:'#EF4444', val:scores.E },
+    { key:'B', label:'ブランド力', positive:'B: ブランド強', negative:'W: ブランド弱', color:'#F59E0B', val:scores.B },
+  ];
+  document.getElementById('axis-bars').innerHTML = axisConfig.map(ax => {
+    const pct = Math.round(((ax.val - 5) / 15) * 100);
+    const isPos = ax.val >= 13;
+    return `
+      <div class="axis-row">
+        <div class="axis-labels">
+          <span class="${isPos?'active':''}">${ax.positive}</span>
+          <span class="${!isPos?'active':''}">${ax.negative}</span>
+        </div>
+        <div class="axis-track">
+          <div class="axis-fill" style="width:${pct}%;background:${ax.color}"></div>
+        </div>
+        <div class="axis-score">${ax.val} / 20点</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('detail-cards').innerHTML = `
+    <div class="detail-card" style="border-left:4px solid ${type.color}">
+      <div class="detail-card-header">
+        <div class="detail-icon" style="background:${type.color}22">&#128269;</div>
+        あなたの採用の傾向
+      </div>
+      <ul>${type.tendency.map(t=>`<li>${t}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-card" style="border-left:4px solid #EF4444">
+      <div class="detail-card-header">
+        <div class="detail-icon" style="background:#EF444422">&#9888;&#65039;</div>
+        現在の採用課題
+      </div>
+      <ul>${type.issues.map(i=>`<li>${i}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-card" style="border-left:4px solid #10B981">
+      <div class="detail-card-header">
+        <div class="detail-icon" style="background:#10B98122">&#9989;</div>
+        今すぐ取るべきアクション
+      </div>
+      <ul>${type.actions.map(a=>`<li>${a}</li>`).join('')}</ul>
+    </div>
+  `;
+
+  setTimeout(() => {
+    document.querySelectorAll('.axis-fill').forEach(el => {
+      const w = el.style.width; el.style.width = '0';
+      setTimeout(() => { el.style.width = w; }, 50);
+    });
+  }, 100);
+}
+
+function restart() {
+  current = 0;
+  answers = new Array(20).fill(null);
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('quiz-section').classList.remove('hidden');
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
